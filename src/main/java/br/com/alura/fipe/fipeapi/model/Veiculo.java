@@ -1,6 +1,5 @@
 package br.com.alura.fipe.fipeapi.model;
 
-import java.math.BigDecimal;
 
 
 import br.com.alura.fipe.fipeapi.dto.VeiculoDTO;

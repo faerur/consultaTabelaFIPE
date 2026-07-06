@@ -1,6 +1,5 @@
 package br.com.alura.fipe.fipeapi.principal;
 
-import java.util.Scanner;
 
 import br.com.alura.fipe.fipeapi.consome.ConsultarVeiculo;
 

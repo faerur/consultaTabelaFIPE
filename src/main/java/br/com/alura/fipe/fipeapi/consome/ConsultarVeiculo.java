@@ -11,7 +11,6 @@ import br.com.alura.fipe.fipeapi.consultar.ConsultarAPIFipe;
 import br.com.alura.fipe.fipeapi.dto.ListaModelosDTO;
 import br.com.alura.fipe.fipeapi.dto.MarcaDTO;
 import br.com.alura.fipe.fipeapi.dto.ModeloAnoDTO;
-import br.com.alura.fipe.fipeapi.dto.ModeloVeiculosDTO;
 import br.com.alura.fipe.fipeapi.dto.VeiculoDTO;
 import br.com.alura.fipe.fipeapi.mapeador.MapeadorJson;
 import br.com.alura.fipe.fipeapi.model.Marca;
@@ -82,21 +81,24 @@ public class ConsultarVeiculo {
 	
 	
 	public void consultarVeiculo() {
-		System.out.println("Informe o nome do modelo que deseja consultar: ");
+		System.out.println("Informe o código do modelo que deseja consultar: ");
 		scanner.nextLine();
-		String nomeModelo = scanner.nextLine();
-		List<Veiculo> veiculos = new ArrayList<Veiculo>();
-		List<Integer> veiculosSelecionados = modelos.stream()
-				.filter(e -> e.getNome().toLowerCase().contains(nomeModelo.toLowerCase()))
-				.map(Modelo::getCodigo).toList();
-		for(Integer codigoAnosVeiculos: veiculosSelecionados) {
-			String url = urlMarcas.concat(tipo).concat("/marcas/") + codigoMarca + "/modelos/" + codigoAnosVeiculos.toString() + "/anos/";
-			String json = apiFipe.consultar(url);
-			List<ModeloAnoDTO>  modeloAnosDTO = mapeador.converteDadosArray(json, ModeloAnoDTO.class);
-			List<ModeloAno> modeloAnos = modeloAnosDTO.stream().map(ModeloAno::new).collect(Collectors.toList());
-			veiculos = modeloAnos.stream().map(e -> mapeador.converteDadosJson(apiFipe.consultar(url + e.getCodigo()), VeiculoDTO.class)).map(Veiculo::new).collect(Collectors.toList());
-			
-		}
+		int codigoModelo = scanner.nextInt();
+		List<Veiculo> veiculos = new ArrayList<>();
+//		List<Integer> veiculosSelecionados = modelos.stream()
+//				.filter(e -> e.getNome().toLowerCase().contains(nomeModelo.toLowerCase()))
+//				.map(Modelo::getCodigo).toList();
+		
+		Modelo modelo = modelos.stream().filter(e -> e.getCodigo().intValue() == codigoModelo).findFirst().orElse(null);
+		String jsonAnos = apiFipe.consultar(urlMarcas.concat(tipo).concat("/marcas/") + codigoMarca + "/modelos/" + modelo.getCodigo() + "/anos/");
+		List<ModeloAnoDTO> veiculosAnoDTO = mapeador.converteDadosArray(jsonAnos, ModeloAnoDTO.class);
+		List<ModeloAno> veiculosAno = veiculosAnoDTO.stream().map(ModeloAno::new).collect(Collectors.toList());
+
+				
+		veiculos = veiculosAno.stream().map(e -> mapeador.converteDadosJson(apiFipe.consultar(urlMarcas.concat(tipo).concat("/marcas/") + codigoMarca + "/modelos/" + codigoModelo + "/anos/" + e.getCodigo()), VeiculoDTO.class)).map(Veiculo::new).collect(Collectors.toList());
+
+
+		
 		
 		veiculos.stream()
 		.forEach(e -> System.out.println(e.getMarca() + " " + e.getModelo() + " ano: " + e.getAno() + " valor: " + e.getValor() + " combustível: " + e.getCombustivel()));
